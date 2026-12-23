@@ -5,115 +5,66 @@
 
 body {
     margin: 0;
-    padding: 25px 15px;
-    background: #17191f;
+    padding: 20px;
+    background: #242424;
     color: white;
     font-family: Arial, sans-serif;
     text-align: center;
 }
 
-h1 {
-    font-size: 36px;
-    margin: 10px 0;
-}
-
-p {
-    color: #b9bdc9;
-}
-
-main {
-    max-width: 700px;
-    margin: auto;
-}
-
-#status {
-    max-width: 560px;
-    margin: 15px auto;
-    padding: 14px;
-    background: #242832;
-    border-radius: 8px;
-    font-weight: bold;
-}
-
 #chessboard {
-    position: relative;
+    width: min(90vw, 600px);
+    aspect-ratio: 1;
+    margin: 20px auto;
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     grid-template-rows: repeat(8, 1fr);
-    width: min(90vw, 560px);
-    height: min(90vw, 560px);
-    margin: 25px auto;
-    padding: 0;
-    gap: 0;
-    border: 4px solid #343944;
-    overflow: hidden;
+    position: relative;
 }
 
-#chessboard > .square {
-    position: relative;
-    z-index: 1;
+.square {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    margin: 0;
     padding: 0;
-    border: none;
-    border-radius: 0;
-    font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
-    font-size: clamp(27px, 7vw, 58px);
-    line-height: 1;
     cursor: pointer;
-    pointer-events: auto !important;
-    touch-action: manipulation;
+    font-size: clamp(24px, 7vw, 58px);
 }
 
-#chessboard .light {
+.light {
     background: #eeeed2;
 }
 
-#chessboard .dark {
+.dark {
     background: #769656;
 }
 
-#chessboard .square {
-    color: #fffdf5;
-    -webkit-text-stroke: 1.2px #343434;
-    text-shadow: 1px 2px 1px #555;
-}
-
-/* SELECTED PIECE */
-#chessboard .selected {
-    background: #f6f669 !important;
-    outline: 3px solid #eab308;
-    outline-offset: -3px;
-}
-
-/* LEGAL MOVE DOTS */
-#chessboard .legal {
-    position: relative;
-    isolation: isolate;
-}
-
-#chessboard .legal::after {
-    content: "";
-    position: absolute;
-    z-index: 3;
-    width: 25%;
-    height: 25%;
-    border-radius: 50%;
-    background: rgba(20, 30, 20, 0.42);
+.chess-piece {
+    display: block;
+    line-height: 1;
     pointer-events: none;
+    transform: none !important;
 }
 
-/* CAPTURE HIGHLIGHT */
-#chessboard .legal:has(span),
-#chessboard .legal:has(img) {
-    outline: 5px solid rgba(20, 30, 20, 0.42);
-    outline-offset: -5px;
+.white-piece {
+    color: #fff;
+    text-shadow: 1px 1px 3px #222, -1px -1px 2px #222;
+}
+
+.black-piece {
+    color: #171717;
+}
+
+.selected {
+    background: #f6f669 !important;
+}
+
+.legal {
+    box-shadow: inset 0 0 0 5px #22c55e;
 }
 
 #arrow-layer {
@@ -121,77 +72,30 @@ main {
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 5;
-    pointer-events: none !important;
-}
-
-.drawn-arrow {
-    fill: none;
-    stroke-width: 6;
-    stroke-linecap: round;
+    pointer-events: none;
 }
 
 .suggestion-arrow {
     stroke: #22c55e;
+    stroke-width: 8;
 }
 
 .threat-arrow {
     stroke: #ef4444;
+    stroke-width: 8;
+}
+
+button {
+    cursor: pointer;
+    padding: 10px 16px;
+    margin: 5px;
 }
 
 .controls,
 .arrow-controls {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 15px auto;
+    margin: 12px;
 }
 
-button {
-    padding: 12px 22px;
-    margin: 5px;
-    border: none;
-    border-radius: 7px;
-    background: #81b64c;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #6d9b3d;
-}
-
-.arrow-controls button {
-    background: #343944;
-}
-
-.arrow-controls button.active {
-    background: #81b64c;
-}
-
-section {
-    max-width: 560px;
-    margin: 25px auto;
-}
-
-#results {
-    padding: 14px;
-    background: #242832;
-    border-radius: 8px;
-    text-align: left;
+pre {
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-@media (max-width: 500px) {
-    body {
-        padding: 15px 5px;
-    }
-
-    #chessboard {
-        width: 96vw;
-        height: 96vw;
-    }
 }
