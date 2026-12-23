@@ -25,10 +25,6 @@ const Game = {
         this.castling = { K: true, Q: true, k: true, q: true };
         this.enPassant = null;
 
-        if (typeof Board !== "undefined") {
-            Board.flipped = false;
-        }
-
         this.draw();
     },
 
@@ -46,17 +42,17 @@ const Game = {
     },
 
     isAttacked(r, c, byColor) {
-        const direction = byColor === "white" ? 1 : -1;
         const pawn = byColor === "white" ? "P" : "p";
+        const direction = byColor === "white" ? 1 : -1;
 
         for (const dc of [-1, 1]) {
             const rr = r + direction;
             const cc = c + dc;
 
-            if (
-                this.inside(rr, cc) &&
-                this.board[this.index(rr, cc)] === pawn
-            ) return true;
+            if (this.inside(rr, cc) &&
+                this.board[this.index(rr, cc)] === pawn) {
+                return true;
+            }
         }
 
         const knight = byColor === "white" ? "N" : "n";
@@ -68,10 +64,10 @@ const Game = {
             const rr = r + dr;
             const cc = c + dc;
 
-            if (
-                this.inside(rr, cc) &&
-                this.board[this.index(rr, cc)] === knight
-            ) return true;
+            if (this.inside(rr, cc) &&
+                this.board[this.index(rr, cc)] === knight) {
+                return true;
+            }
         }
 
         const king = byColor === "white" ? "K" : "k";
@@ -83,10 +79,10 @@ const Game = {
                 const rr = r + dr;
                 const cc = c + dc;
 
-                if (
-                    this.inside(rr, cc) &&
-                    this.board[this.index(rr, cc)] === king
-                ) return true;
+                if (this.inside(rr, cc) &&
+                    this.board[this.index(rr, cc)] === king) {
+                    return true;
+                }
             }
         }
 
@@ -113,7 +109,6 @@ const Game = {
                             (d >= 4 && type === "b")
                         ) return true;
                     }
-
                     break;
                 }
 
@@ -129,7 +124,7 @@ const Game = {
         const king = color === "white" ? "K" : "k";
         const square = this.board.indexOf(king);
 
-        if (square < 0) return true;
+        if (square === -1) return true;
 
         return this.isAttacked(
             Math.floor(square / 8),
@@ -153,9 +148,10 @@ const Game = {
             if (!this.inside(rr, cc)) return;
 
             const to = this.index(rr, cc);
+            const target = this.board[to];
 
-            if (this.color(this.board[to]) === color) return;
-            if (this.board[to].toLowerCase() === "k") return;
+            if (this.color(target) === color) return;
+            if (target.toLowerCase() === "k") return;
 
             moves.push({ from, to, ...extra });
         };
@@ -165,18 +161,14 @@ const Game = {
             const start = color === "white" ? 6 : 1;
             const next = r + dir;
 
-            if (
-                this.inside(next, c) &&
-                this.board[this.index(next, c)] === "."
-            ) {
+            if (this.inside(next, c) &&
+                this.board[this.index(next, c)] === ".") {
                 add(next, c);
 
                 const two = r + 2 * dir;
 
-                if (
-                    r === start &&
-                    this.board[this.index(two, c)] === "."
-                ) {
+                if (r === start &&
+                    this.board[this.index(two, c)] === ".") {
                     add(two, c);
                 }
             }
@@ -189,14 +181,13 @@ const Game = {
 
                 const to = this.index(rr, cc);
 
-                if (
-                    this.color(this.board[to]) &&
-                    this.color(this.board[to]) !== color
-                ) {
+                if (this.color(this.board[to]) &&
+                    this.color(this.board[to]) !== color) {
                     add(rr, cc);
                 }
 
-                if (to === this.enPassant && this.board[to] === ".") {
+                if (to === this.enPassant &&
+                    this.board[to] === ".") {
                     add(rr, cc, { enPassant: true });
                 }
             }
@@ -300,55 +291,36 @@ const Game = {
     },
 
     applyMove(move) {
-        if (!move || move.from < 0 || move.from >= 64 ||
-            move.to < 0 || move.to >= 64) return false;
-
         const piece = this.board[move.from];
-        const moverColor = this.color(piece);
+        const color = this.color(piece);
 
-        if (!moverColor || moverColor !== this.turn) return false;
-
-        const captured = this.board[move.to];
+        if (!color || color !== this.turn) return false;
 
         this.board[move.to] = piece;
         this.board[move.from] = ".";
 
         if (move.enPassant) {
-            const capturedSquare = move.to +
-                (moverColor === "white" ? 8 : -8);
-
-            this.board[capturedSquare] = ".";
+            this.board[move.to + (color === "white" ? 8 : -8)] = ".";
         }
 
         if (move.castle) {
             const row = Math.floor(move.from / 8);
-            const rookFrom = this.index(
-                row,
-                move.castle === "king" ? 7 : 0
-            );
-            const rookTo = this.index(
-                row,
-                move.castle === "king" ? 5 : 3
-            );
+            const rookFrom = this.index(row, move.castle === "king" ? 7 : 0);
+            const rookTo = this.index(row, move.castle === "king" ? 5 : 3);
 
             this.board[rookTo] = this.board[rookFrom];
             this.board[rookFrom] = ".";
         }
 
-        if (
-            piece.toLowerCase() === "p" &&
-            (Math.floor(move.to / 8) === 0 ||
-             Math.floor(move.to / 8) === 7)
-        ) {
-            this.board[move.to] = moverColor === "white" ? "Q" : "q";
+        if (piece.toLowerCase() === "p" &&
+            (move.to < 8 || move.to >= 56)) {
+            this.board[move.to] = color === "white" ? "Q" : "q";
         }
 
         this.enPassant = null;
 
-        if (
-            piece.toLowerCase() === "p" &&
-            Math.abs(move.to - move.from) === 16
-        ) {
+        if (piece.toLowerCase() === "p" &&
+            Math.abs(move.to - move.from) === 16) {
             this.enPassant = (move.to + move.from) / 2;
         }
 
@@ -362,30 +334,23 @@ const Game = {
             this.castling.q = false;
         }
 
-        const rights = {
-            0: "q", 7: "k",
-            56: "Q", 63: "K"
-        };
+        const rights = { 0: "q", 7: "k", 56: "Q", 63: "K" };
 
         if (piece.toLowerCase() === "r" && rights[move.from]) {
             this.castling[rights[move.from]] = false;
         }
 
-        if (
-            captured &&
-            captured.toLowerCase() === "r" &&
-            rights[move.to]
-        ) {
+        if (rights[move.to] &&
+            this.board[move.to].toLowerCase() === "r") {
             this.castling[rights[move.to]] = false;
         }
 
-        this.turn = moverColor === "white" ? "black" : "white";
+        this.turn = color === "white" ? "black" : "white";
         return true;
     },
 
     legalMoves(from) {
         const color = this.color(this.board[from]);
-
         if (!color) return [];
 
         const saved = this.snapshot();
@@ -404,60 +369,19 @@ const Game = {
     },
 
     allLegalMoves(color = this.turn) {
-        const result = [];
+        const moves = [];
 
         for (let i = 0; i < 64; i++) {
             if (this.color(this.board[i]) === color) {
-                result.push(...this.legalMoves(i));
+                moves.push(...this.legalMoves(i));
             }
         }
 
-        return result;
-    },
-
-    pieceValue(piece) {
-        return ({
-            p: 100, n: 320, b: 330,
-            r: 500, q: 900, k: 20000
-        })[piece.toLowerCase()] || 0;
-    },
-
-    evaluateBoard() {
-        let score = 0;
-
-        for (const piece of this.board) {
-            if (piece === ".") continue;
-
-            const value = this.pieceValue(piece);
-
-            score += this.color(piece) === this.turn
-                ? value
-                : -value;
-        }
-
-        return score;
-    },
-
-    getBestMove() {
-        if (typeof KCE !== "undefined") {
-            const result = KCE.findBestMove(this, 3);
-            return result ? result.move : null;
-        }
-
-        if (typeof Search !== "undefined") {
-            const result = Search.findBestMove(this, 3);
-            return result ? result.move : null;
-        }
-
-        return null;
+        return moves;
     },
 
     click(square) {
-        if (
-            !Number.isInteger(square) ||
-            square < 0 ||
-            square >= 64
-        ) return;
+        if (!Number.isInteger(square) || square < 0 || square >= 64) return;
 
         const piece = this.board[square];
 
@@ -465,7 +389,6 @@ const Game = {
             if (this.color(piece) === this.turn) {
                 this.selected = square;
             }
-
             this.draw();
             return;
         }
@@ -476,8 +399,8 @@ const Game = {
             return;
         }
 
-        const moves = this.legalMoves(this.selected);
-        const move = moves.find(m => m.to === square);
+        const move = this.legalMoves(this.selected)
+            .find(m => m.to === square);
 
         if (move) {
             this.history.push(this.snapshot());
@@ -487,12 +410,7 @@ const Game = {
             return;
         }
 
-        if (this.color(piece) === this.turn) {
-            this.selected = square;
-        } else {
-            this.selected = null;
-        }
-
+        this.selected = this.color(piece) === this.turn ? square : null;
         this.draw();
     },
 
@@ -505,40 +423,32 @@ const Game = {
     },
 
     draw() {
-        const board = document.getElementById("chessboard");
-        if (!board) return;
+        const boardElement = document.getElementById("chessboard");
+        if (!boardElement) return;
 
         const svg = document.getElementById("arrow-layer");
 
-        board.querySelectorAll(".square").forEach(el => el.remove());
+        boardElement.querySelectorAll(".square").forEach(square => square.remove());
 
-        for (let i = 0; i < 64; i++) {
-            const logicalIndex = Board.flipped ? 63 - i : i;
-            const r = Math.floor(logicalIndex / 8);
-            const c = logicalIndex % 8;
+        const flipped = typeof Board !== "undefined" && Board.flipped === true;
+
+        for (let screenIndex = 0; screenIndex < 64; screenIndex++) {
+            const logicalIndex = flipped ? 63 - screenIndex : screenIndex;
+            const row = Math.floor(logicalIndex / 8);
+            const col = logicalIndex % 8;
             const piece = this.board[logicalIndex];
 
             const square = document.createElement("button");
-
             square.type = "button";
-            square.className =
-                "square " +
-                ((r + c) % 2 === 0 ? "light" : "dark");
-
+            square.className = "square " + ((row + col) % 2 === 0 ? "light" : "dark");
             square.dataset.square = logicalIndex;
-            square.setAttribute(
-                "aria-label",
-                "Square " + "abcdefgh"[c] + (8 - r)
-            );
 
             if (this.selected === logicalIndex) {
                 square.classList.add("selected");
             }
 
-            if (
-                this.selected !== null &&
-                this.legalMoves(this.selected).some(m => m.to === logicalIndex)
-            ) {
+            if (this.selected !== null &&
+                this.legalMoves(this.selected).some(m => m.to === logicalIndex)) {
                 square.classList.add("legal");
             }
 
@@ -546,20 +456,20 @@ const Game = {
                 if (window.Pieces && typeof Pieces.render === "function") {
                     square.appendChild(Pieces.render(piece));
                 } else {
-                    square.textContent = Board.symbols[piece];
+                    square.textContent = piece;
                 }
             }
 
             square.addEventListener("click", event => {
                 event.preventDefault();
                 event.stopPropagation();
-                this.click(Number(square.dataset.square));
+                this.click(logicalIndex);
             });
 
             if (svg) {
-                board.insertBefore(square, svg);
+                boardElement.insertBefore(square, svg);
             } else {
-                board.appendChild(square);
+                boardElement.appendChild(square);
             }
         }
 
@@ -571,8 +481,7 @@ const Game = {
                 status.textContent = moves.length
                     ? this.turn + " is in check!"
                     : "Checkmate! " +
-                        (this.turn === "white" ? "Black" : "White") +
-                        " wins!";
+                        (this.turn === "white" ? "Black" : "White") + " wins!";
             } else {
                 status.textContent = moves.length
                     ? this.turn + " to move"
@@ -580,10 +489,7 @@ const Game = {
             }
         }
 
-        if (
-            typeof ArrowSystem !== "undefined" &&
-            typeof ArrowSystem.refresh === "function"
-        ) {
+        if (typeof ArrowSystem !== "undefined") {
             ArrowSystem.refresh();
         }
     }
@@ -591,6 +497,4 @@ const Game = {
 
 window.Game = Game;
 
-window.addEventListener("DOMContentLoaded", () => {
-    Game.init();
-});
+window.addEventListener("DOMContentLoaded", () => Game.init());
