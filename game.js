@@ -42,14 +42,17 @@ const Game = {
     },
 
     isAttacked(r, c, byColor) {
-        const pawnDirection = byColor === "white" ? 1 : -1;
+        const direction = byColor === "white" ? 1 : -1;
         const pawn = byColor === "white" ? "P" : "p";
 
         for (const dc of [-1, 1]) {
-            const rr = r + pawnDirection;
+            const rr = r + direction;
             const cc = c + dc;
-            if (this.inside(rr, cc) &&
-                this.board[this.index(rr, cc)] === pawn) return true;
+
+            if (
+                this.inside(rr, cc) &&
+                this.board[this.index(rr, cc)] === pawn
+            ) return true;
         }
 
         const knight = byColor === "white" ? "N" : "n";
@@ -60,8 +63,11 @@ const Game = {
         ]) {
             const rr = r + dr;
             const cc = c + dc;
-            if (this.inside(rr, cc) &&
-                this.board[this.index(rr, cc)] === knight) return true;
+
+            if (
+                this.inside(rr, cc) &&
+                this.board[this.index(rr, cc)] === knight
+            ) return true;
         }
 
         const king = byColor === "white" ? "K" : "k";
@@ -69,10 +75,14 @@ const Game = {
         for (let dr = -1; dr <= 1; dr++) {
             for (let dc = -1; dc <= 1; dc++) {
                 if (!dr && !dc) continue;
+
                 const rr = r + dr;
                 const cc = c + dc;
-                if (this.inside(rr, cc) &&
-                    this.board[this.index(rr, cc)] === king) return true;
+
+                if (
+                    this.inside(rr, cc) &&
+                    this.board[this.index(rr, cc)] === king
+                ) return true;
             }
         }
 
@@ -93,10 +103,13 @@ const Game = {
                     if (this.color(piece) === byColor) {
                         const type = piece.toLowerCase();
 
-                        if (type === "q" ||
+                        if (
+                            type === "q" ||
                             (d < 4 && type === "r") ||
-                            (d >= 4 && type === "b")) return true;
+                            (d >= 4 && type === "b")
+                        ) return true;
                     }
+
                     break;
                 }
 
@@ -136,6 +149,7 @@ const Game = {
             if (!this.inside(rr, cc)) return;
 
             const to = this.index(rr, cc);
+
             if (this.color(this.board[to]) === color) return;
 
             moves.push({ from, to, ...extra });
@@ -146,13 +160,19 @@ const Game = {
             const start = color === "white" ? 6 : 1;
             const next = r + dir;
 
-            if (this.inside(next, c) &&
-                this.board[this.index(next, c)] === ".") {
+            if (
+                this.inside(next, c) &&
+                this.board[this.index(next, c)] === "."
+            ) {
                 add(next, c);
 
-                if (r === start &&
-                    this.board[this.index(r + 2 * dir, c)] === ".") {
-                    add(r + 2 * dir, c);
+                const two = r + 2 * dir;
+
+                if (
+                    r === start &&
+                    this.board[this.index(two, c)] === "."
+                ) {
+                    add(two, c);
                 }
             }
 
@@ -164,8 +184,10 @@ const Game = {
 
                 const to = this.index(rr, cc);
 
-                if (this.color(this.board[to]) &&
-                    this.color(this.board[to]) !== color) {
+                if (
+                    this.color(this.board[to]) &&
+                    this.color(this.board[to]) !== color
+                ) {
                     add(rr, cc);
                 }
 
@@ -179,7 +201,9 @@ const Game = {
             for (const [dr, dc] of [
                 [-2,-1],[-2,1],[-1,-2],[-1,2],
                 [1,-2],[1,2],[2,-1],[2,1]
-            ]) add(r + dr, c + dc);
+            ]) {
+                add(r + dr, c + dc);
+            }
         }
 
         if (type === "k") {
@@ -194,24 +218,28 @@ const Game = {
             const rights = color === "white" ? ["K", "Q"] : ["k", "q"];
 
             if (r === row && c === 4 && !this.inCheck(color)) {
-                if (this.castling[rights[0]] &&
+                if (
+                    this.castling[rights[0]] &&
                     this.board[this.index(row, 5)] === "." &&
                     this.board[this.index(row, 6)] === "." &&
                     this.board[this.index(row, 7)] ===
                         (color === "white" ? "R" : "r") &&
                     !this.isAttacked(row, 5, enemy) &&
-                    !this.isAttacked(row, 6, enemy)) {
+                    !this.isAttacked(row, 6, enemy)
+                ) {
                     add(row, 6, { castle: "king" });
                 }
 
-                if (this.castling[rights[1]] &&
+                if (
+                    this.castling[rights[1]] &&
                     this.board[this.index(row, 3)] === "." &&
                     this.board[this.index(row, 2)] === "." &&
                     this.board[this.index(row, 1)] === "." &&
                     this.board[this.index(row, 0)] ===
                         (color === "white" ? "R" : "r") &&
                     !this.isAttacked(row, 3, enemy) &&
-                    !this.isAttacked(row, 2, enemy)) {
+                    !this.isAttacked(row, 2, enemy)
+                ) {
                     add(row, 2, { castle: "queen" });
                 }
             }
@@ -220,8 +248,13 @@ const Game = {
         if (["b", "r", "q"].includes(type)) {
             const dirs = [];
 
-            if (type !== "b") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-            if (type !== "r") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+            if (type !== "b") {
+                dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+            }
+
+            if (type !== "r") {
+                dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+            }
 
             for (const [dr, dc] of dirs) {
                 let rr = r + dr;
@@ -262,7 +295,14 @@ const Game = {
     },
 
     applyMove(move) {
+        if (!move || move.from < 0 || move.from >= 64 ||
+            move.to < 0 || move.to >= 64) return false;
+
         const piece = this.board[move.from];
+        const moverColor = this.color(piece);
+
+        if (!moverColor || moverColor !== this.turn) return false;
+
         const captured = this.board[move.to];
 
         this.board[move.to] = piece;
@@ -270,29 +310,40 @@ const Game = {
 
         if (move.enPassant) {
             const capturedSquare = move.to +
-                (this.turn === "white" ? 8 : -8);
+                (moverColor === "white" ? 8 : -8);
+
             this.board[capturedSquare] = ".";
         }
 
         if (move.castle) {
             const row = Math.floor(move.from / 8);
-            const rookFrom = this.index(row, move.castle === "king" ? 7 : 0);
-            const rookTo = this.index(row, move.castle === "king" ? 5 : 3);
+            const rookFrom = this.index(
+                row,
+                move.castle === "king" ? 7 : 0
+            );
+            const rookTo = this.index(
+                row,
+                move.castle === "king" ? 5 : 3
+            );
 
             this.board[rookTo] = this.board[rookFrom];
             this.board[rookFrom] = ".";
         }
 
-        if (piece.toLowerCase() === "p" &&
+        if (
+            piece.toLowerCase() === "p" &&
             (Math.floor(move.to / 8) === 0 ||
-             Math.floor(move.to / 8) === 7)) {
-            this.board[move.to] = this.turn === "white" ? "Q" : "q";
+             Math.floor(move.to / 8) === 7)
+        ) {
+            this.board[move.to] = moverColor === "white" ? "Q" : "q";
         }
 
         this.enPassant = null;
 
-        if (piece.toLowerCase() === "p" &&
-            Math.abs(move.to - move.from) === 16) {
+        if (
+            piece.toLowerCase() === "p" &&
+            Math.abs(move.to - move.from) === 16
+        ) {
             this.enPassant = (move.to + move.from) / 2;
         }
 
@@ -306,17 +357,25 @@ const Game = {
             this.castling.q = false;
         }
 
-        const rights = { 0: "q", 7: "k", 56: "Q", 63: "K" };
+        const rights = {
+            0: "q", 7: "k",
+            56: "Q", 63: "K"
+        };
 
         if (piece.toLowerCase() === "r" && rights[move.from]) {
             this.castling[rights[move.from]] = false;
         }
 
-        if (captured && captured.toLowerCase() === "r" && rights[move.to]) {
+        if (
+            captured &&
+            captured.toLowerCase() === "r" &&
+            rights[move.to]
+        ) {
             this.castling[rights[move.to]] = false;
         }
 
-        this.turn = this.turn === "white" ? "black" : "white";
+        this.turn = moverColor === "white" ? "black" : "white";
+        return true;
     },
 
     legalMoves(from) {
@@ -324,13 +383,19 @@ const Game = {
 
         if (!color) return [];
 
-        return this.pseudoMoves(from).filter(move => {
-            const saved = this.snapshot();
+        const saved = this.snapshot();
+        this.turn = color;
+
+        const moves = this.pseudoMoves(from).filter(move => {
             this.applyMove(move);
             const legal = !this.inCheck(color);
             this.restore(saved);
+            this.turn = color;
             return legal;
         });
+
+        this.restore(saved);
+        return moves;
     },
 
     allLegalMoves(color = this.turn) {
@@ -359,31 +424,38 @@ const Game = {
             if (piece === ".") continue;
 
             const value = this.pieceValue(piece);
-            score += this.color(piece) === this.turn ? value : -value;
+
+            score += this.color(piece) === this.turn
+                ? value
+                : -value;
         }
 
         return score;
     },
 
     getBestMove() {
-        if (typeof Search === "undefined") return null;
+        if (typeof KCE !== "undefined") {
+            const result = KCE.findBestMove(this, 3);
+            return result ? result.move : null;
+        }
 
-        const result = Search.findBestMove(this, 4);
+        if (typeof Search !== "undefined") {
+            const result = Search.findBestMove(this, 3);
+            return result ? result.move : null;
+        }
 
-        if (!result || !result.move) return null;
-
-        console.log("KCE:", result);
-        return result.move;
+        return null;
     },
 
     click(square) {
-        if (!Number.isInteger(square) || square < 0 || square >= 64) {
-            return;
-        }
+        if (
+            !Number.isInteger(square) ||
+            square < 0 ||
+            square >= 64
+        ) return;
 
         const piece = this.board[square];
 
-        // Select a friendly piece.
         if (this.selected === null) {
             if (this.color(piece) === this.turn) {
                 this.selected = square;
@@ -393,14 +465,12 @@ const Game = {
             return;
         }
 
-        // Clicking the selected piece deselects it.
         if (square === this.selected) {
             this.selected = null;
             this.draw();
             return;
         }
 
-        // Try to make a legal move.
         const moves = this.legalMoves(this.selected);
         const move = moves.find(m => m.to === square);
 
@@ -412,7 +482,6 @@ const Game = {
             return;
         }
 
-        // Select another friendly piece instead.
         if (this.color(piece) === this.turn) {
             this.selected = square;
         } else {
@@ -450,23 +519,31 @@ const Game = {
                 ((r + c) % 2 === 0 ? "light" : "dark");
 
             square.dataset.square = i;
-            square.setAttribute("aria-label",
-                "Square " + "abcdefgh"[c] + (8 - r));
+            square.setAttribute(
+                "aria-label",
+                "Square " + "abcdefgh"[c] + (8 - r)
+            );
 
             if (this.selected === i) {
                 square.classList.add("selected");
             }
 
-            if (this.selected !== null &&
-                this.legalMoves(this.selected).some(m => m.to === i)) {
+            if (
+                this.selected !== null &&
+                this.legalMoves(this.selected).some(m => m.to === i)
+            ) {
                 square.classList.add("legal");
             }
 
             if (piece !== ".") {
-                square.textContent = Board.symbols[piece];
+                if (window.Pieces && typeof Pieces.render === "function") {
+                    square.appendChild(Pieces.render(piece));
+                } else {
+                    square.textContent = Board.symbols[piece];
+                }
             }
 
-            square.addEventListener("click", (event) => {
+            square.addEventListener("click", event => {
                 event.preventDefault();
                 event.stopPropagation();
                 this.click(Number(square.dataset.square));
@@ -496,8 +573,10 @@ const Game = {
             }
         }
 
-        if (typeof ArrowSystem !== "undefined" &&
-            typeof ArrowSystem.refresh === "function") {
+        if (
+            typeof ArrowSystem !== "undefined" &&
+            typeof ArrowSystem.refresh === "function"
+        ) {
             ArrowSystem.refresh();
         }
     }
