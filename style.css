@@ -35,12 +35,11 @@ main {
     font-weight: bold;
 }
 
-/* BOARD */
 #chessboard {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    grid-template-rows: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
     width: min(90vw, 560px);
     height: min(90vw, 560px);
     margin: 25px auto;
@@ -48,20 +47,18 @@ main {
     gap: 0;
     border: 4px solid #343944;
     overflow: hidden;
-    border-radius: 4px;
 }
 
-/* SQUARES */
 #chessboard > .square {
     position: relative;
     z-index: 1;
     display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     height: 100%;
     min-width: 0;
     min-height: 0;
-    align-items: center;
-    justify-content: center;
     margin: 0;
     padding: 0;
     border: none;
@@ -82,49 +79,43 @@ main {
     background: #769656;
 }
 
-#chessboard .square:hover {
-    filter: brightness(1.12);
-}
-
-/* PIECES */
 #chessboard .square {
     color: #fffdf5;
     -webkit-text-stroke: 1.2px #343434;
-    text-shadow: 1px 2px 1px #555, 0 0 2px #222;
+    text-shadow: 1px 2px 1px #555;
 }
 
-#chessboard .square:has(span.black-piece) {
-    color: #242424;
-}
-
-/* SELECTED */
+/* SELECTED PIECE */
 #chessboard .selected {
     background: #f6f669 !important;
     outline: 3px solid #eab308;
     outline-offset: -3px;
 }
 
-/* LEGAL MOVES */
+/* LEGAL MOVE DOTS */
 #chessboard .legal {
     position: relative;
+    isolation: isolate;
 }
 
 #chessboard .legal::after {
     content: "";
     position: absolute;
+    z-index: 3;
     width: 25%;
     height: 25%;
     border-radius: 50%;
-    background: rgba(20, 90, 40, .55);
+    background: rgba(20, 30, 20, 0.42);
     pointer-events: none;
 }
 
-#chessboard .legal:has(span) {
-    outline: 5px solid rgba(20, 90, 40, .55);
+/* CAPTURE HIGHLIGHT */
+#chessboard .legal:has(span),
+#chessboard .legal:has(img) {
+    outline: 5px solid rgba(20, 30, 20, 0.42);
     outline-offset: -5px;
 }
 
-/* ARROWS */
 #arrow-layer {
     position: absolute;
     inset: 0;
@@ -138,7 +129,6 @@ main {
     fill: none;
     stroke-width: 6;
     stroke-linecap: round;
-    pointer-events: none;
 }
 
 .suggestion-arrow {
@@ -149,7 +139,6 @@ main {
     stroke: #ef4444;
 }
 
-/* BUTTONS */
 .controls,
 .arrow-controls {
     display: flex;
