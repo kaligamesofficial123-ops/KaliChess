@@ -7,7 +7,6 @@
     <title>KaliChess</title>
     <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
     <header>
         <h1>♟ KaliChess</h1>
@@ -26,7 +25,6 @@
                         orient="auto">
                         <path d="M0,0 L0,6 L7,3 z" fill="#22c55e"/>
                     </marker>
-
                     <marker id="red-head" markerWidth="8"
                         markerHeight="8" refX="6" refY="3"
                         orient="auto">
@@ -41,12 +39,10 @@
                 onclick="ArrowSystem.toggleSuggestions()">
                 Show Suggestions
             </button>
-
             <button id="threat-toggle"
                 onclick="ArrowSystem.toggleThreats()">
                 Show Threats
             </button>
-
             <button onclick="ArrowSystem.clear()">Clear Arrows</button>
         </div>
 
@@ -69,6 +65,7 @@
     <script src="./pieces.js"></script>
     <script src="./board.js"></script>
     <script src="./game.js"></script>
+    <script src="./kce.js"></script>
 
     <script>
     const ArrowSystem = {
@@ -92,20 +89,16 @@
         clear() {
             this.suggestions = false;
             this.threats = false;
-
             document.getElementById("suggestion-toggle")
                 .classList.remove("active");
             document.getElementById("threat-toggle")
                 .classList.remove("active");
-
             this.draw();
         },
 
         draw() {
             const svg = document.getElementById("arrow-layer");
-            if (!svg) return;
-
-            svg.querySelectorAll(".drawn-arrow")
+            if (svg) svg.querySelectorAll(".drawn-arrow")
                 .forEach(arrow => arrow.remove());
         },
 
@@ -122,7 +115,6 @@
 
             const start = this.center(from);
             const end = this.center(to);
-
             const line = document.createElementNS(
                 "http://www.w3.org/2000/svg", "line"
             );
@@ -142,17 +134,11 @@
 
         refresh() {
             this.draw();
+            if (!this.suggestions || typeof KCE === "undefined") return;
 
-            if (typeof Game === "undefined") return;
-
-            if (this.suggestions) {
-                const result = Game.getBestMove();
-                const move = result && (result.move || result);
-
-                if (move && Number.isInteger(move.from)
-                    && Number.isInteger(move.to)) {
-                    this.add(move.from, move.to, "suggestion");
-                }
+            const result = KCE.findBestMove(Game, 3);
+            if (result && result.move) {
+                this.add(result.move.from, result.move.to, "suggestion");
             }
         }
     };
@@ -167,7 +153,7 @@
             "Pieces: " + typeof Pieces + "\n" +
             "Board: " + typeof Board + "\n" +
             "Game: " + typeof Game + "\n" +
-            "Arrows: " + typeof ArrowSystem;
+            "KCE: " + typeof KCE;
     }
     </script>
 </body>
