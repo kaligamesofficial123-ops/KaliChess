@@ -7,19 +7,18 @@
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-
     <header>
         <h1>♟ KaliChess</h1>
         <p>Your chess analysis platform</p>
     </header>
 
     <main>
-        <div id="status">Loading chessboard...</div>
-
+        <div id="status">Loading...</div>
         <div id="chessboard"></div>
 
         <div class="controls">
             <button onclick="Game.init()">Restart</button>
+            <button onclick="Game.undo()">Undo Move</button>
         </div>
 
         <section>
@@ -38,10 +37,8 @@
 
     <script>
         function testEngine() {
-            const results = document.getElementById("results");
-
-            results.textContent =
-                "KaliChess engine modules:\n" +
+            document.getElementById("results").textContent =
+                "KaliChess modules:\n" +
                 "Engine: " + typeof KaliChess + "\n" +
                 "Evaluator: " + typeof Evaluator + "\n" +
                 "Search: " + typeof Search + "\n" +
@@ -54,6 +51,5 @@
             Game.init();
         });
     </script>
-
 </body>
 </html>
