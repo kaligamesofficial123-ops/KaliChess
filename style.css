@@ -22,7 +22,7 @@ p {
 }
 
 main {
-    max-width: 650px;
+    max-width: 700px;
     margin: auto;
 }
 
@@ -35,40 +35,40 @@ main {
     font-weight: bold;
 }
 
+/* CHESSBOARD */
 #chessboard {
     position: relative;
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     grid-template-rows: repeat(8, minmax(0, 1fr));
     width: min(90vw, 560px);
-    aspect-ratio: 1 / 1;
-    height: auto;
+    height: min(90vw, 560px);
     margin: 25px auto;
+    padding: 0;
+    gap: 0;
     border: 4px solid #343944;
     overflow: hidden;
     border-radius: 4px;
 }
 
-#chessboard .square {
+/* EVERY SQUARE IS IDENTICAL */
+#chessboard > .square {
+    display: flex;
     width: 100%;
     height: 100%;
     min-width: 0;
     min-height: 0;
-    display: flex;
+    aspect-ratio: 1;
     align-items: center;
     justify-content: center;
-    padding: 0;
     margin: 0;
+    padding: 0;
     border: none;
     border-radius: 0;
     font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
     font-size: clamp(27px, 7vw, 58px);
     line-height: 1;
     cursor: pointer;
-}
-
-#chessboard .square:hover {
-    filter: brightness(1.12);
 }
 
 #chessboard .light {
@@ -79,28 +79,29 @@ main {
     background: #769656;
 }
 
-/* White chess pieces */
+#chessboard .square:hover {
+    filter: brightness(1.12);
+}
+
+/* PIECES */
 #chessboard .square {
     color: #fffdf5;
     -webkit-text-stroke: 1.2px #343434;
-    text-shadow:
-        1px 2px 1px #555,
-        0 0 2px #222;
+    text-shadow: 1px 2px 1px #555, 0 0 2px #222;
 }
 
-/* Black chess pieces */
 #chessboard .square:has(span.black-piece) {
     color: #242424;
 }
 
-/* Selected square */
+/* SELECTED SQUARE */
 #chessboard .selected {
     background: #f6f669 !important;
     outline: 3px solid #eab308;
     outline-offset: -3px;
 }
 
-/* Legal move indicators */
+/* LEGAL MOVES */
 #chessboard .legal {
     position: relative;
 }
@@ -120,9 +121,38 @@ main {
     outline-offset: -5px;
 }
 
+/* ARROWS */
+#arrow-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.drawn-arrow {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+
+.suggestion-arrow {
+    stroke: #22c55e;
+}
+
+.threat-arrow {
+    stroke: #ef4444;
+}
+
+/* CONTROLS */
 .controls,
 .arrow-controls {
-    margin: 15px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px auto;
 }
 
 button {
@@ -138,6 +168,14 @@ button {
 
 button:hover {
     background: #6d9b3d;
+}
+
+.arrow-controls button {
+    background: #343944;
+}
+
+.arrow-controls button.active {
+    background: #81b64c;
 }
 
 section {
@@ -161,5 +199,6 @@ section {
 
     #chessboard {
         width: 96vw;
+        height: 96vw;
     }
 }
