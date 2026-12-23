@@ -22,29 +22,27 @@ const Board = {
         const board = document.getElementById("chessboard");
         if (!board) return;
 
-        board.classList.toggle("flipped", this.flipped);
+        board.style.transform = this.flipped
+            ? "rotate(180deg)"
+            : "";
 
         board.querySelectorAll(".square").forEach(square => {
-            const index = Number(square.dataset.square);
-            const row = Math.floor(index / 8);
-            const col = index % 8;
-
-            square.style.order = this.flipped
-                ? (7 - row) * 8 + (7 - col)
-                : index;
+            square.style.transform = this.flipped
+                ? "rotate(180deg)"
+                : "";
         });
+
+        const svg = document.getElementById("arrow-layer");
+        if (svg) {
+            svg.style.transform = "";
+        }
 
         if (typeof ArrowSystem !== "undefined") {
             ArrowSystem.refresh();
         }
     },
 
-    render() {
-        const board = document.getElementById("chessboard");
-        if (!board) return;
-
-        board.classList.toggle("flipped", this.flipped);
-    }
+    render() {}
 };
 
 window.Board = Board;
