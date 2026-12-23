@@ -19,20 +19,28 @@ const Board = {
     flip() {
         this.flipped = !this.flipped;
 
-        const board = document.querySelector("#board");
-
+        const board = document.getElementById("chessboard");
         if (!board) return;
 
         board.classList.toggle("flipped", this.flipped);
 
         board.querySelectorAll(".square").forEach(square => {
-            square.classList.toggle("flipped", this.flipped);
+            const index = Number(square.dataset.square);
+            const row = Math.floor(index / 8);
+            const col = index % 8;
+
+            square.style.order = this.flipped
+                ? (7 - row) * 8 + (7 - col)
+                : index;
         });
+
+        if (typeof ArrowSystem !== "undefined") {
+            ArrowSystem.refresh();
+        }
     },
 
     render() {
-        const board = document.querySelector("#board");
-
+        const board = document.getElementById("chessboard");
         if (!board) return;
 
         board.classList.toggle("flipped", this.flipped);
