@@ -18,28 +18,7 @@ const Board = {
 
     flip() {
         this.flipped = !this.flipped;
-
-        const board = document.getElementById("chessboard");
-        if (!board) return;
-
-        board.style.transform = this.flipped
-            ? "rotate(180deg)"
-            : "";
-
-        board.querySelectorAll(".square").forEach(square => {
-            square.style.transform = this.flipped
-                ? "rotate(180deg)"
-                : "";
-        });
-
-        const svg = document.getElementById("arrow-layer");
-        if (svg) {
-            svg.style.transform = "";
-        }
-
-        if (typeof ArrowSystem !== "undefined") {
-            ArrowSystem.refresh();
-        }
+        Game.draw();
     },
 
     render() {}
