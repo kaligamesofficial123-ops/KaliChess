@@ -14,7 +14,29 @@ const Board = {
         b: "♝", n: "♞", p: "♟"
     },
 
-    render() {}
+    flipped: false,
+
+    flip() {
+        this.flipped = !this.flipped;
+
+        const board = document.querySelector("#board");
+
+        if (!board) return;
+
+        board.classList.toggle("flipped", this.flipped);
+
+        board.querySelectorAll(".square").forEach(square => {
+            square.classList.toggle("flipped", this.flipped);
+        });
+    },
+
+    render() {
+        const board = document.querySelector("#board");
+
+        if (!board) return;
+
+        board.classList.toggle("flipped", this.flipped);
+    }
 };
 
 window.Board = Board;
