@@ -1,6 +1,8 @@
 const Game = {
     selected: null,
     turn: "white",
+    history: [],
+
     board: [
         "rnbqkbnr",
         "pppppppp",
@@ -12,7 +14,22 @@ const Game = {
         "RNBQKBNR"
     ],
 
+    initialBoard: [
+        "rnbqkbnr",
+        "pppppppp",
+        "........",
+        "........",
+        "........",
+        "........",
+        "PPPPPPPP",
+        "RNBQKBNR"
+    ],
+
     init() {
+        this.board = this.initialBoard.slice();
+        this.turn = "white";
+        this.selected = null;
+        this.history = [];
         this.draw();
     },
 
@@ -25,22 +42,17 @@ const Game = {
         this.board.forEach((row, r) => {
             [...row].forEach((piece, c) => {
                 const square = document.createElement("button");
+                square.type = "button";
                 square.className =
                     "square " + ((r + c) % 2 ? "dark" : "light");
 
-                square.type = "button";
                 square.textContent = Board.symbols[piece] || "";
 
-                square.addEventListener("click", () => {
-                    this.click(r, c);
-                });
-
-                if (this.selected &&
-                    this.selected.r === r &&
-                    this.selected.c === c) {
+                if (this.selected?.r === r && this.selected?.c === c) {
                     square.classList.add("selected");
                 }
 
+                square.addEventListener("click", () => this.click(r, c));
                 element.appendChild(square);
             });
         });
@@ -55,14 +67,17 @@ const Game = {
 
         if (this.selected) {
             const from = this.selected;
-            const moving = this.board[from.r][from.c];
 
             if (this.isLegal(from.r, from.c, r, c)) {
+                this.history.push({
+                    board: this.board.slice(),
+                    turn: this.turn
+                });
+
                 this.move(from.r, from.c, r, c);
                 this.selected = null;
                 this.turn = this.turn === "white" ? "black" : "white";
-            } else if (piece !== "." &&
-                this.isMine(piece)) {
+            } else if (piece !== "." && this.isMine(piece)) {
                 this.selected = {r, c};
             } else {
                 this.selected = null;
@@ -71,6 +86,16 @@ const Game = {
             this.selected = {r, c};
         }
 
+        this.draw();
+    },
+
+    undo() {
+        if (!this.history.length) return;
+
+        const previous = this.history.pop();
+        this.board = previous.board;
+        this.turn = previous.turn;
+        this.selected = null;
         this.draw();
     },
 
@@ -101,10 +126,8 @@ const Game = {
                     this.board[fr + direction][fc] === ".") return true;
             }
 
-            if (Math.abs(dc) === 1 && dr === direction &&
-                target !== ".") return true;
-
-            return false;
+            return Math.abs(dc) === 1 &&
+                dr === direction && target !== ".";
         }
 
         if (p === "n") {
@@ -138,7 +161,6 @@ const Game = {
 
     move(fr, fc, tr, tc) {
         const rows = this.board.map(row => row.split(""));
-
         rows[tr][tc] = rows[fr][fc];
         rows[fr][fc] = ".";
 
