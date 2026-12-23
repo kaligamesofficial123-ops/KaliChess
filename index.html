@@ -18,19 +18,18 @@
         <div id="status">Loading KaliChess...</div>
 
         <div id="chessboard">
-            <svg id="arrow-layer"
-                 viewBox="0 0 800 800"
+            <svg id="arrow-layer" viewBox="0 0 800 800"
                  preserveAspectRatio="none">
                 <defs>
-                    <marker id="green-head"
-                        markerWidth="8" markerHeight="8"
-                        refX="6" refY="3" orient="auto">
+                    <marker id="green-head" markerWidth="8"
+                        markerHeight="8" refX="6" refY="3"
+                        orient="auto">
                         <path d="M0,0 L0,6 L7,3 z" fill="#22c55e"/>
                     </marker>
 
-                    <marker id="red-head"
-                        markerWidth="8" markerHeight="8"
-                        refX="6" refY="3" orient="auto">
+                    <marker id="red-head" markerWidth="8"
+                        markerHeight="8" refX="6" refY="3"
+                        orient="auto">
                         <path d="M0,0 L0,6 L7,3 z" fill="#ef4444"/>
                     </marker>
                 </defs>
@@ -48,9 +47,7 @@
                 Show Threats
             </button>
 
-            <button onclick="ArrowSystem.clear()">
-                Clear Arrows
-            </button>
+            <button onclick="ArrowSystem.clear()">Clear Arrows</button>
         </div>
 
         <div class="controls">
@@ -69,6 +66,7 @@
     <script src="./evaluator.js"></script>
     <script src="./search.js"></script>
     <script src="./review.js"></script>
+    <script src="./pieces.js"></script>
     <script src="./board.js"></script>
     <script src="./game.js"></script>
 
@@ -94,18 +92,21 @@
         clear() {
             this.suggestions = false;
             this.threats = false;
+
             document.getElementById("suggestion-toggle")
                 .classList.remove("active");
             document.getElementById("threat-toggle")
                 .classList.remove("active");
+
             this.draw();
         },
 
         draw() {
             const svg = document.getElementById("arrow-layer");
             if (!svg) return;
+
             svg.querySelectorAll(".drawn-arrow")
-                .forEach(a => a.remove());
+                .forEach(arrow => arrow.remove());
         },
 
         center(square) {
@@ -131,7 +132,6 @@
             line.setAttribute("x2", end.x);
             line.setAttribute("y2", end.y);
             line.setAttribute("class", type + "-arrow drawn-arrow");
-
             line.setAttribute("marker-end",
                 type === "suggestion"
                     ? "url(#green-head)"
@@ -146,8 +146,13 @@
             if (typeof Game === "undefined") return;
 
             if (this.suggestions) {
-                const move = Game.getBestMove();
-                if (move) this.add(move.from, move.to, "suggestion");
+                const result = Game.getBestMove();
+                const move = result && (result.move || result);
+
+                if (move && Number.isInteger(move.from)
+                    && Number.isInteger(move.to)) {
+                    this.add(move.from, move.to, "suggestion");
+                }
             }
         }
     };
@@ -159,6 +164,7 @@
             "Evaluator: " + typeof Evaluator + "\n" +
             "Search: " + typeof Search + "\n" +
             "Review: " + typeof Review + "\n" +
+            "Pieces: " + typeof Pieces + "\n" +
             "Board: " + typeof Board + "\n" +
             "Game: " + typeof Game + "\n" +
             "Arrows: " + typeof ArrowSystem;
