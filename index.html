@@ -3,46 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KaliChess Engine</title>
-    <link rel="stylesheet" href="style.css">
+    <title>KaliChess - Game Review</title>
+    <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
-
     <header>
         <h1>♟ KaliChess</h1>
-        <p>Independent Chess Analysis Engine</p>
+        <p>Your personal chess analysis engine</p>
     </header>
 
     <main>
-        <section class="engine-panel">
-            <h2>Engine Status</h2>
-            <div id="engine-status">INITIALIZING...</div>
-
+        <div class="panel">
             <h2>Game Review</h2>
-            <div id="review">
-                Waiting for a chess position...
-            </div>
+            <p id="status">KaliChess is ready.</p>
 
-            <button onclick="testEngine()">
-                Test Engine
-            </button>
-        </section>
+            <div id="chessboard"></div>
+
+            <button onclick="Board.render()">Load Chessboard</button>
+            <button onclick="testEngine()">Test Engine</button>
+
+            <pre id="results"></pre>
+        </div>
     </main>
 
-    <script src="engine.js"></script>
-    <script src="evaluator.js"></script>
-    <script src="search.js"></script>
-    <script src="review.js"></script>
-    <script>
-        document.getElementById("engine-status").textContent =
-            "KALICHESS MODULES LOADED";
+    <script src="./engine.js"></script>
+    <script src="./evaluator.js"></script>
+    <script src="./search.js"></script>
+    <script src="./review.js"></script>
+    <script src="./board.js"></script>
 
+    <script>
         function testEngine() {
-            document.getElementById("review").textContent =
-                "KaliChess is ready for position analysis!";
+            const modules = {
+                Engine: typeof KaliChess !== "undefined",
+                Evaluator: typeof Evaluator !== "undefined",
+                Search: typeof Search !== "undefined",
+                Review: typeof Review !== "undefined",
+                Board: typeof Board !== "undefined"
+            };
+
+            document.getElementById("results").textContent =
+                Object.entries(modules)
+                    .map(([name, loaded]) =>
+                        name + ": " + (loaded ? "LOADED" : "MISSING")
+                    ).join("\n");
+
+            document.getElementById("status").textContent =
+                Object.values(modules).every(Boolean)
+                    ? "All modules loaded!"
+                    : "Some modules are missing.";
         }
     </script>
-
 </body>
 </html>
