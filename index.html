@@ -6,51 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KaliChess</title>
     <link rel="stylesheet" href="./style.css">
-    <style>
-        .arrow-controls {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 15px auto;
-        }
-
-        .arrow-controls button {
-            background: #343944;
-        }
-
-        .arrow-controls button.active {
-            background: #81b64c;
-        }
-
-        #chessboard {
-            position: relative;
-        }
-
-        #arrow-layer {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: visible;
-        }
-
-        .suggestion-arrow {
-            stroke: #22c55e;
-            stroke-width: 5;
-            stroke-linecap: round;
-            opacity: .9;
-        }
-
-        .threat-arrow {
-            stroke: #ef4444;
-            stroke-width: 5;
-            stroke-linecap: round;
-            opacity: .9;
-        }
-    </style>
 </head>
+
 <body>
     <header>
         <h1>♟ KaliChess</h1>
@@ -58,7 +15,7 @@
     </header>
 
     <main>
-        <div id="status">Loading...</div>
+        <div id="status">Loading KaliChess...</div>
 
         <div id="chessboard">
             <svg id="arrow-layer"
@@ -67,17 +24,14 @@
                 <defs>
                     <marker id="green-head"
                         markerWidth="8" markerHeight="8"
-                        refX="6" refY="3"
-                        orient="auto">
-                        <path d="M0,0 L0,6 L7,3 z"
-                              fill="#22c55e"/>
+                        refX="6" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L7,3 z" fill="#22c55e"/>
                     </marker>
+
                     <marker id="red-head"
                         markerWidth="8" markerHeight="8"
-                        refX="6" refY="3"
-                        orient="auto">
-                        <path d="M0,0 L0,6 L7,3 z"
-                              fill="#ef4444"/>
+                        refX="6" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L7,3 z" fill="#ef4444"/>
                     </marker>
                 </defs>
             </svg>
@@ -127,14 +81,14 @@
             this.suggestions = !this.suggestions;
             document.getElementById("suggestion-toggle")
                 .classList.toggle("active", this.suggestions);
-            this.draw();
+            this.refresh();
         },
 
         toggleThreats() {
             this.threats = !this.threats;
             document.getElementById("threat-toggle")
                 .classList.toggle("active", this.threats);
-            this.draw();
+            this.refresh();
         },
 
         clear() {
@@ -149,11 +103,22 @@
 
         draw() {
             const svg = document.getElementById("arrow-layer");
-            svg.querySelectorAll(".drawn-arrow").forEach(a => a.remove());
+            if (!svg) return;
+            svg.querySelectorAll(".drawn-arrow")
+                .forEach(a => a.remove());
+        },
+
+        center(square) {
+            return {
+                x: (square % 8) * 100 + 50,
+                y: Math.floor(square / 8) * 100 + 50
+            };
         },
 
         add(from, to, type) {
             const svg = document.getElementById("arrow-layer");
+            if (!svg) return;
+
             const start = this.center(from);
             const end = this.center(to);
 
@@ -165,8 +130,8 @@
             line.setAttribute("y1", start.y);
             line.setAttribute("x2", end.x);
             line.setAttribute("y2", end.y);
-            line.setAttribute("class",
-                type + "-arrow drawn-arrow");
+            line.setAttribute("class", type + "-arrow drawn-arrow");
+
             line.setAttribute("marker-end",
                 type === "suggestion"
                     ? "url(#green-head)"
@@ -175,13 +140,15 @@
             svg.appendChild(line);
         },
 
-        center(square) {
-            const row = Math.floor(square / 8);
-            const col = square % 8;
-            return {
-                x: col * 100 + 50,
-                y: row * 100 + 50
-            };
+        refresh() {
+            this.draw();
+
+            if (typeof Game === "undefined") return;
+
+            if (this.suggestions) {
+                const move = Game.getBestMove();
+                if (move) this.add(move.from, move.to, "suggestion");
+            }
         }
     };
 
@@ -196,10 +163,6 @@
             "Game: " + typeof Game + "\n" +
             "Arrows: " + typeof ArrowSystem;
     }
-
-    window.addEventListener("DOMContentLoaded", () => {
-        Game.init();
-    });
     </script>
 </body>
 </html>
