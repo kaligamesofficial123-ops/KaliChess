@@ -1,81 +1,80 @@
 
-#include <array>
-#include <string>
-#include <iostream>
+#include "chess.hpp"
+
+#include <algorithm>
 #include <cctype>
 
-class ChessBoard {
-public:
-    std::array<char, 64> squares{};
+KaliChessEngine::KaliChessEngine() {
+    reset();
+}
 
-    ChessBoard() {
-        reset();
+void KaliChessEngine::reset() {
+    const std::string start =
+        "rnbqkbnr"
+        "pppppppp"
+        "........"
+        "........"
+        "........"
+        "........"
+        "PPPPPPPP"
+        "RNBQKBNR";
+
+    std::copy(start.begin(), start.end(), board.begin());
+
+    whiteToMove = true;
+
+    castleWK = true;
+    castleWQ = true;
+    castleBK = true;
+    castleBQ = true;
+
+    enPassantSquare = -1;
+    halfmoveClock = 0;
+    fullmoveNumber = 1;
+
+    positionHistory.clear();
+    positionHistory.push_back(positionKey());
+}
+
+bool KaliChessEngine::inside(int row, int col) {
+    return row >= 0 && row < 8 &&
+           col >= 0 && col < 8;
+}
+
+bool KaliChessEngine::whitePiece(char p) {
+    return p >= 'A' && p <= 'Z';
+}
+
+bool KaliChessEngine::blackPiece(char p) {
+    return p >= 'a' && p <= 'z';
+}
+
+bool KaliChessEngine::friendly(char p, bool white) {
+    return white ? whitePiece(p) : blackPiece(p);
+}
+
+int KaliChessEngine::findKing(bool white) const {
+    const char king = white ? 'K' : 'k';
+
+    for (int i = 0; i < 64; ++i) {
+        if (board[i] == king) return i;
     }
 
-    void reset() {
-        const std::string startingPosition =
-            "rnbqkbnr"
-            "pppppppp"
-            "........"
-            "........"
-            "........"
-            "........"
-            "PPPPPPPP"
-            "RNBQKBNR";
+    return -1;
+}
 
-        for (int i = 0; i < 64; ++i) {
-            squares[i] = startingPosition[i];
+void KaliChessEngine::printBoard() const {
+    for (int row = 0; row < 8; ++row) {
+        std::cout << 8 - row << " ";
+
+        for (int col = 0; col < 8; ++col) {
+            std::cout << board[row * 8 + col] << " ";
         }
-    }
 
-    char get(int square) const {
-        if (square < 0 || square >= 64) {
-            return '.';
-        }
-
-        return squares[square];
-    }
-
-    void set(int square, char piece) {
-        if (square < 0 || square >= 64) {
-            return;
-        }
-
-        squares[square] = piece;
-    }
-
-    bool empty(int square) const {
-        return get(square) == '.';
-    }
-
-    bool isWhite(char piece) const {
-        return piece != '.' &&
-               std::isupper(
-                   static_cast<unsigned char>(piece)
-               );
-    }
-
-    bool isBlack(char piece) const {
-        return piece != '.' &&
-               std::islower(
-                   static_cast<unsigned char>(piece)
-               );
-    }
-
-    void print() const {
         std::cout << "\n";
-
-        for (int row = 0; row < 8; ++row) {
-            std::cout << 8 - row << " ";
-
-            for (int col = 0; col < 8; ++col) {
-                std::cout << squares[row * 8 + col]
-                          << " ";
-            }
-
-            std::cout << "\n";
-        }
-
-        std::cout << "  a b c d e f g h\n\n";
     }
-};
+
+    std::cout << "  a b c d e f g h\n";
+    std::cout << (whiteToMove ? "White" : "Black")
+              << " to move\n";
+}
