@@ -25,6 +25,10 @@ const Game = {
         this.castling = { K: true, Q: true, k: true, q: true };
         this.enPassant = null;
 
+        if (typeof Board !== "undefined") {
+            Board.flipped = false;
+        }
+
         this.draw();
     },
 
@@ -151,6 +155,7 @@ const Game = {
             const to = this.index(rr, cc);
 
             if (this.color(this.board[to]) === color) return;
+            if (this.board[to].toLowerCase() === "k") return;
 
             moves.push({ from, to, ...extra });
         };
@@ -191,7 +196,7 @@ const Game = {
                     add(rr, cc);
                 }
 
-                if (to === this.enPassant) {
+                if (to === this.enPassant && this.board[to] === ".") {
                     add(rr, cc, { enPassant: true });
                 }
             }
@@ -508,29 +513,31 @@ const Game = {
         board.querySelectorAll(".square").forEach(el => el.remove());
 
         for (let i = 0; i < 64; i++) {
-            const r = Math.floor(i / 8);
-            const c = i % 8;
-            const piece = this.board[i];
+            const logicalIndex = Board.flipped ? 63 - i : i;
+            const r = Math.floor(logicalIndex / 8);
+            const c = logicalIndex % 8;
+            const piece = this.board[logicalIndex];
 
             const square = document.createElement("button");
 
             square.type = "button";
-            square.className = "square " +
+            square.className =
+                "square " +
                 ((r + c) % 2 === 0 ? "light" : "dark");
 
-            square.dataset.square = i;
+            square.dataset.square = logicalIndex;
             square.setAttribute(
                 "aria-label",
                 "Square " + "abcdefgh"[c] + (8 - r)
             );
 
-            if (this.selected === i) {
+            if (this.selected === logicalIndex) {
                 square.classList.add("selected");
             }
 
             if (
                 this.selected !== null &&
-                this.legalMoves(this.selected).some(m => m.to === i)
+                this.legalMoves(this.selected).some(m => m.to === logicalIndex)
             ) {
                 square.classList.add("legal");
             }
