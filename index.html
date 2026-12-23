@@ -34,21 +34,32 @@
             </svg>
         </div>
 
+        <div class="controls">
+            <button onclick="Board.flip()">
+                🔄 Flip Board
+            </button>
+            <button onclick="Game.init()">
+                Restart
+            </button>
+            <button onclick="Game.undo()">
+                Undo Move
+            </button>
+        </div>
+
         <div class="arrow-controls">
             <button id="suggestion-toggle"
                 onclick="ArrowSystem.toggleSuggestions()">
                 Show Suggestions
             </button>
+
             <button id="threat-toggle"
                 onclick="ArrowSystem.toggleThreats()">
                 Show Threats
             </button>
-            <button onclick="ArrowSystem.clear()">Clear Arrows</button>
-        </div>
 
-        <div class="controls">
-            <button onclick="Game.init()">Restart</button>
-            <button onclick="Game.undo()">Undo Move</button>
+            <button onclick="ArrowSystem.clear()">
+                Clear Arrows
+            </button>
         </div>
 
         <section>
@@ -74,71 +85,103 @@
 
         toggleSuggestions() {
             this.suggestions = !this.suggestions;
+
             document.getElementById("suggestion-toggle")
                 .classList.toggle("active", this.suggestions);
+
             this.refresh();
         },
 
         toggleThreats() {
             this.threats = !this.threats;
+
             document.getElementById("threat-toggle")
                 .classList.toggle("active", this.threats);
+
             this.refresh();
         },
 
         clear() {
             this.suggestions = false;
             this.threats = false;
+
             document.getElementById("suggestion-toggle")
                 .classList.remove("active");
+
             document.getElementById("threat-toggle")
                 .classList.remove("active");
+
             this.draw();
         },
 
         draw() {
             const svg = document.getElementById("arrow-layer");
-            if (svg) svg.querySelectorAll(".drawn-arrow")
-                .forEach(arrow => arrow.remove());
+
+            if (svg) {
+                svg.querySelectorAll(".drawn-arrow")
+                    .forEach(arrow => arrow.remove());
+            }
         },
 
         center(square) {
+            const flipped = Board.flipped;
+            const row = Math.floor(square / 8);
+            const col = square % 8;
+
             return {
-                x: (square % 8) * 100 + 50,
-                y: Math.floor(square / 8) * 100 + 50
+                x: (flipped ? 7 - col : col) * 100 + 50,
+                y: (flipped ? 7 - row : row) * 100 + 50
             };
         },
 
         add(from, to, type) {
             const svg = document.getElementById("arrow-layer");
+
             if (!svg) return;
 
             const start = this.center(from);
             const end = this.center(to);
+
             const line = document.createElementNS(
-                "http://www.w3.org/2000/svg", "line"
+                "http://www.w3.org/2000/svg",
+                "line"
             );
 
             line.setAttribute("x1", start.x);
             line.setAttribute("y1", start.y);
             line.setAttribute("x2", end.x);
             line.setAttribute("y2", end.y);
-            line.setAttribute("class", type + "-arrow drawn-arrow");
-            line.setAttribute("marker-end",
+
+            line.setAttribute(
+                "class",
+                type + "-arrow drawn-arrow"
+            );
+
+            line.setAttribute(
+                "marker-end",
                 type === "suggestion"
                     ? "url(#green-head)"
-                    : "url(#red-head)");
+                    : "url(#red-head)"
+            );
 
             svg.appendChild(line);
         },
 
         refresh() {
             this.draw();
-            if (!this.suggestions || typeof KCE === "undefined") return;
+
+            if (!this.suggestions || typeof KCE === "undefined") {
+                return;
+            }
 
             const result = KCE.findBestMove(Game, 3);
+
             if (result && result.move) {
-                this.add(result.move.from, result.move.to, "suggestion");
+                this.add(
+                    result.move.from,
+                    result.move.to,
+                    "suggestion"
+                );
             }
         }
     };
