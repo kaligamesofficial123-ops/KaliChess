@@ -4,42 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KaliChess Engine</title>
-    <style>
-        body {
-            background: #111318;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 50px 20px;
-        }
-
-        h1 {
-            font-size: 42px;
-        }
-
-        .engine {
-            background: #1d222c;
-            padding: 30px;
-            border-radius: 15px;
-            max-width: 500px;
-            margin: 30px auto;
-        }
-
-        .status {
-            color: #4ade80;
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <h1>♟ KaliChess Engine</h1>
+    <header>
+        <h1>♟ KaliChess</h1>
+        <p>Independent Chess Analysis Engine</p>
+    </header>
 
-    <div class="engine">
-        <h2>Our Chess Engine</h2>
-        <p class="status">ENGINE INITIALIZING...</p>
-        <p>Built from scratch.</p>
-    </div>
+    <main>
+        <section class="engine-panel">
+            <h2>Engine Status</h2>
+            <div id="engine-status">INITIALIZING...</div>
+
+            <h2>Game Review</h2>
+            <div id="review">
+                Waiting for a chess position...
+            </div>
+
+            <button onclick="testEngine()">
+                Test Engine
+            </button>
+        </section>
+    </main>
+
+    <script src="engine.js"></script>
+    <script src="evaluator.js"></script>
+    <script src="search.js"></script>
+    <script src="review.js"></script>
+    <script>
+        document.getElementById("engine-status").textContent =
+            "KALICHESS MODULES LOADED";
+
+        function testEngine() {
+            document.getElementById("review").textContent =
+                "KaliChess is ready for position analysis!";
+        }
+    </script>
 
 </body>
 </html>
