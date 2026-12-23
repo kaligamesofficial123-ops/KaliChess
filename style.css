@@ -20,6 +20,11 @@ p {
     color: #b9bdc9;
 }
 
+main {
+    max-width: 650px;
+    margin: auto;
+}
+
 #status {
     max-width: 560px;
     margin: 15px auto;
@@ -69,6 +74,25 @@ p {
     background: #f6f669;
     outline: 3px solid #eab308;
     outline-offset: -3px;
+}
+
+#chessboard .legal {
+    position: relative;
+}
+
+#chessboard .legal::after {
+    content: "";
+    position: absolute;
+    width: 25%;
+    height: 25%;
+    border-radius: 50%;
+    background: rgba(20, 90, 40, 0.55);
+    pointer-events: none;
+}
+
+#chessboard .legal:has(span) {
+    outline: 5px solid rgba(20, 90, 40, 0.55);
+    outline-offset: -5px;
 }
 
 .controls {
